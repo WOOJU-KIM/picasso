@@ -46,3 +46,22 @@
 - `Grid columns={{minWidth: 220, max: 4}} gap={4}` KPI 카드 (`Card` + `Heading` + `Badge`/`StatusDot` + `ProgressBar`)
 - `Recharts` `ResponsiveContainer` + `LineChart` / `BarChart`를 Astryx `<Card>` 내부에 배치하고, 모든 `stroke`/`fill`을 `var(--color-data-categorical-*)`로 지정
 - `Tooltip content={<AstryxChartTooltip />}`: Astryx `<Card padding={3}>` + `<VStack>` + `<HStack>` + `<Text>`로 다크모드 완벽 호환
+
+---
+
+## 3. 실전 검증 10종 풀 스위트 레퍼런스 (`showcase/src/pages/`)
+
+단순 CRUD를 넘어 실무 고난이도 화면과 상위 1% 전용 엔진이 필요할 때는 `showcase/src/pages/`의 실제 동작·빌드 검증 완료 코드를 직접 참조한다.
+
+| 탭 | 파일명 (`showcase/src/pages/`) | 난이도 계층 | 핵심 Astryx & 엔진 기법 |
+| :---: | :--- | :--- | :--- |
+| **1** | `FabSpcIncidentPage.tsx` | 엔터프라이즈 상급 | 실시간 알람 `SelectableCard` 큐 + `Recharts` SPC 관리도 + `ProgressBar(marks)` + 2,400건 가상화 `Table` + `Drawer` + 3단계 `Stepper` `Dialog` + `AlertDialog` |
+| **2** | `AiAgentEvalStudioPage.tsx` | 엔터프라이즈 상급 | `TreeList` + Astryx `Chat*` 6종(`ChatToolCalls` 포함) + `MetadataList` + `CodeBlock` + 벤치마크 차트 + `Pagination` 평가셋 |
+| **3** | `EcoApprovalPortalPage.tsx` | 엔터프라이즈 상급 | 5단계 결재 `Stepper` + `CollapsibleGroup` + `useTableRowExpansion` 스펙 비교표 + `CheckboxList` 설비 셔틀 + `AlertDialog` |
+| **4** | `YieldRcaWarRoomPage.tsx` | 끝판왕 Tier-0 | 좌/우 3-Pane `Layout(start/end)` 리사이즈 + 타임머신 `Slider` + `Token` 쿼리 칩 + `ComposedChart`/`ScatterChart` + 5,000건 가상화 + What-if 시뮬레이터 + AI `Chat` + 핀 비교 `Drawer` |
+| **5** | `PipelineDagIdePage.tsx` | 끝판왕 Tier-0 | 3-Pane IDE + `TreeList` 팔레트 + Undo/Redo 스택 + 양방향 `FormLayout`↔JSON `CodeBlock` + Breakpoint/에러주입 라이브 Dry-Run 디버거 + 버전 Diff `Dialog` |
+| **6** | `SwarmMissionControlPage.tsx` | 끝판왕 Tier-0 | 4열 라이브 칸반(`ClickableCard`) + 2.2초 자율 전이 엔진 + HITL 위험 승인 `Banner`/`Dialog`/`AlertDialog` + 실시간 `AreaChart` + `ChatToolCalls` |
+| **7** | `NodeCanvasEditorPage.tsx` | 상위 1% 전용 엔진 | 2D 무한 캔버스 드래그 노드·Cubic Bezier 와이어(`<svg>`) + 300mm 웨이퍼 맵 2,061 Die 60fps `<canvas>` + `useTheme().token()` |
+| **8** | `FormulaSpreadsheetPage.tsx` | 상위 1% 전용 엔진 | `=SUM/AVG/MIN/MAX`·사칙연산·순환참조 수식 파서 + 1,000행×8열 60fps `<canvas>` 가상화 + 마우스 드래그 범위 실시간 집계 + TSV 복사 |
+| **9** | `RealtimeCollabDocPage.tsx` | 상위 1% 전용 엔진 | 좌/우 동시 접속 Replica A·B + 원격 피어 + 오프라인 Split-Brain 단절 & Lamport LWW-Register CRDT 무충돌 자동 병합 + Op Log `Table` |
+| **10** | `ApsGanttSchedulerPage.tsx` | 상위 1% 전용 엔진 | 7개 설비 레인 × 24h 드래그 간트 `<svg>` + 선행→후속 의존성 연쇄 밀림 + 충돌 감지 + 우선순위·위상정렬 `Auto-Level` 자동 최적화 |

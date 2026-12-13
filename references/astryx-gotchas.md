@@ -77,3 +77,29 @@
      - 전체 높이 컬럼: `<VStack gap={3} height="100%" minHeight={0}>`
      - 남는 영역 확장 및 스크롤: `<StackItem size="fill">` 또는 `<StackItem size="fill" isScrollable>` (`StackItem`이 내부적으로 `flex: 1`과 `min-height: 0` 리셋을 자동 적용함)
   2. 정말 `stylex.create()`가 필요한 프로젝트라면 반드시 `@stylexjs/unplugin`(`stylex.vite()`)을 `vite.config.ts`에 먼저 설정해야 한다. `validate_astryx.mjs`가 `STYLEX_WITHOUT_COMPILER_PLUGIN`으로 이를 자동 검사한다.
+
+---
+
+## 10. [치명적] `<canvas>`/`<svg>`에서 `useTheme().token()` 미존재 배경 토큰 사용 시 검은 화면 버그
+- **문제:** `token('--color-background-wash')`처럼 존재하지 않는 토큰명을 호출하면 빈 문자열(`""`)이 반환되며, HTML `<canvas>`의 `ctx.fillStyle = ""`는 기본값 `#000000`(검은색)으로 렌더링되어 라이트 모드 헤더/배경이 까맣게 깨진다.
+- **해결 (공식 검증 배경 토큰명만 사용):**
+  - 기본 표면: `token('--color-background-surface')` (`#FFFFFF` / `#1F1F22`)
+  - 보조/헤더/레인 배경: `token('--color-background-body')` (`#F1F4F7` / `#111112`)
+  - 카드 배경: `token('--color-background-card')`
+  - 테두리: `token('--color-border')`
+  - 텍스트: `token('--color-text-primary')`, `token('--color-text-secondary')`
+  - 데이터 시리즈: `token('--color-data-categorical-blue|orange|purple|green|teal|red')`
+
+---
+
+## 11. 자주 틀리는 Core Component Prop 시그니처 요약 (2,088 props 실전 검증)
+- **`Layout` 좌/우 리사이즈 패널:** `panel` prop 없음 → 반드시 `start={<><LayoutPanel resizable={...} isScrollable={false} padding={3} label="...">...</LayoutPanel><ResizeHandle resizable={...} direction="horizontal" hasDivider label="..." /></>}` (우측은 `end` 슬롯에 `ResizeHandle` 먼저 배치)
+- **`Table`:** `getRowKey` 대신 `idKey="id"`, `rowsVirtualization` 대신 `virtualization={rowsVirtualization}`, `plugins={[...]}` 배열 대신 `plugins={{ selection, sortable, ... }}` 객체 전달
+- **`TableSelectionToolbar`:** `selection={{ selectedKeys, selectedCount, hasSelection, clearSelection }}` + `startContent={...}`
+- **`SpacingStep` (`gap`, `padding`):** `0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10`만 허용 (`2.5` 불가)
+- **`EmptyState`:** `title` + `description` (`heading`/`body` 아님)
+- **`Pagination`:** `page`, `totalPages`, `onChange` (`onPageChange` 아님)
+- **`BreadcrumbItem`:** `<BreadcrumbItem>텍스트</BreadcrumbItem>` (`label` prop 아님)
+- **`Kbd`:** `<Kbd keys="Ctrl+K" />` (`children` 아님)
+- **`StatusDot`:** `variant` + `label` 모두 필수
+- **`Slider`:** `onChange={(v: number) => ...}` 또는 범위형 `onChange={(v: [number, number]) => ...}` 명시적 타입 지정

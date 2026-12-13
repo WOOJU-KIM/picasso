@@ -515,6 +515,38 @@ function validateTsxFile(filePath, issues) {
       });
     }
   }
+
+  // 6. Invalid/non-existent Astryx token in useTheme().token(...) -> black Canvas fallback bug
+  const invalidTokens = [
+    '--color-background-wash',
+    '--color-surface',
+    '--color-surface-elevated',
+  ];
+  rawLines.forEach((line, idx) => {
+    const allowed = hasAllowDirective(rawLines, idx);
+    if (allowed) return;
+    for (const badToken of invalidTokens) {
+      if (line.includes(`token('${badToken}')`) || line.includes(`token("${badToken}")`)) {
+        issues.push({
+          severity: 'ERROR',
+          code: 'INVALID_ASTRYX_TOKEN',
+          file: filePath,
+          line: idx + 1,
+          message: `존재하지 않는 Astryx 토큰 '${badToken}'을 token()에 전달했습니다. Canvas/SVG가 검은색으로 렌더링되므로 '--color-background-surface' 또는 '--color-background-body'를 사용하세요.`,
+        });
+      }
+    }
+
+    if (/\b(?:gap|padding|paddingInline|paddingBlock)\s*=\s*\{\s*2\.5\s*\}/.test(cleanLines[idx])) {
+      issues.push({
+        severity: 'ERROR',
+        code: 'INVALID_SPACING_STEP',
+        file: filePath,
+        line: idx + 1,
+        message: 'Astryx SpacingStep은 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10만 허용합니다 (2.5 사용 불가).',
+      });
+    }
+  });
 }
 
 function validateCssFile(filePath, issues) {

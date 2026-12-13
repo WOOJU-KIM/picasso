@@ -13,15 +13,21 @@ description: Meta Astryx(@astryxdesign/core) 디자인 시스템을 기반으로
 
 ---
 
-## 3단계 화면 설계·탐색 엔진 (예시에 없는 페이지 대응)
+## 3-레이어 아키텍처 & 3단계 화면 탐색 엔진 (사내 웹 95%+ 커버)
 
-사용자 요청이 들어오면 아래 우선순위로 화면 뼈대를 결정한다. **절대 빈 화면에서 `<div>`로 레이아웃을 임의 설계하지 않는다.**
+사용자 요청이 들어오면 아래 3-레이어 원칙과 3단계 탐색 우선순위로 화면을 설계한다. **절대 빈 화면에서 `<div>`로 레이아웃을 임의 설계하지 않는다.**
 
+### 3-레이어 구현 표준
+1. **레이어 1 — 일반 업무 UI (~80%):** CRUD, 승인 포털, 설정, AI 챗, 칸반, IDE, 협업 폼 → **100% `@astryxdesign/core` 174종 컴포넌트** + 네이티브 레이아웃 prop(`VStack height="100%" minHeight={0}`, `StackItem size="fill"`)
+2. **레이어 2 — 차트·분석 대시보드 (~15%):** SPC 관리도, 추이, 막대, 산점도, 누적 영역 → **`recharts` + Astryx `--color-data-*` 토큰 + Astryx `<Card>` 툴팁**
+3. **레이어 3 — 상위 1% 특수 인터랙티브 엔진 (~5%):** 무한 노드·와이어 캔버스, 웨이퍼 맵, 수식 스프레드시트, 드래그 APS 간트 스케줄러 → **외곽 셸·툴바·인스펙터·필터는 100% Astryx**, 내부 `<canvas>`/`<svg>` 본체만 **`useTheme().token()`**(`--color-background-surface`, `--color-background-body`, `--color-border`, `--color-text-primary`, `--color-data-categorical-*`)으로 바인딩하여 Light/Dark 테마 자동 연동
+
+### 3단계 화면 탐색 우선순위
 | 우선순위 | 조건 | 참조/실행 방법 |
 | :--- | :--- | :--- |
-| **1순위 (사내 CRUD 4종)** | 기준정보, 마스터 데이터, 목록/상세, 규격 매핑, 대량 편집 | `references/crud-archetypes.md` + `templates/patterns/*.tsx` |
-| **2순위 (공식 58종 페이지 + 726종 블록)** | 대시보드, 모니터링, 칸반, 인시던트, 설정, 위자드, 상세, 문서, AI 챗, 로그인 등 | `npx astryx build "<요청 설명>"` → `npx astryx template <id> --skeleton` (CLI 불가 시 `references/astryx-catalog.md`의 58종 매핑 참조) |
-| **3순위 (신규 커스텀 화면)** | 위 패턴에 없는 완전히 새로운 화면 | **Outside-In 조립 문법** (`Theme` → `AppShell` → `Layout` → `Grid`/`VStack`/`HStack` → Astryx 174종 컴포넌트) 적용 |
+| **1순위 (사내 CRUD 4종 + 검증 10종 쇼케이스)** | 기준정보 CRUD, SPC 관제, AI Eval, ECO 승인, 3-Pane RCA 워룸, DAG IDE, Swarm 칸반, 노드 캔버스/웨이퍼, 수식 시트, CRDT 협업, APS 간트 | `references/crud-archetypes.md`, `templates/patterns/*.tsx`, `showcase/src/pages/*.tsx` |
+| **2순위 (공식 58종 페이지 + 726종 블록)** | 그 외 대시보드, 설정, 위자드, 상세, 문서, 로그인 등 | `npx astryx build "<요청 설명>"` → `npx astryx template <id> --skeleton` (CLI 불가 시 `references/astryx-catalog.md` 참조) |
+| **3순위 (신규 커스텀 화면)** | 위 패턴에 없는 완전히 새로운 화면 | **Outside-In 조립 문법** (`Theme` → `AppShell` → `Layout(start/content/end)` → `Grid`/`VStack`/`HStack` → Astryx 174종) |
 
 ---
 
@@ -67,9 +73,11 @@ description: Meta Astryx(@astryxdesign/core) 디자인 시스템을 기반으로
    - 색상은 하드코딩 금지, 반드시 **Astryx 데이터 시각화 토큰**(`var(--color-data-categorical-blue/orange/green/purple/teal/pink/cyan/red/brown/indigo)`, `var(--color-data-neutral)`, 순차 램프 `--color-data-*-1..5`)을 사용한다.
    - 차트의 **툴팁과 범례는 Astryx 컴포넌트**(`<Card>`, `<VStack>`, `<HStack>`, `<Text>`, `<StatusDot>`/`<Icon>`)로 커스텀 렌더링한다.
    - `<canvas>`나 특수 시각화(Wafer Map 등)가 불가피하면 `useTheme()`(`@astryxdesign/core/theme`)으로 런타임 토큰 값을 읽어 주입하고 해당 요소에만 `// @astryx-allow: <사유>` 주석을 남긴다.
-5. **Astryx Table 가상화 규칙 (치명적 함정 방지):**
-   - `useTableRowsVirtualization`을 사용하는 대용량 `Table`의 `columns`에는 **커스텀 `renderCell`을 넣지 않는다** (넣으면 가상화가 해제되어 성능 저하).
-   - 행 클릭 상세 열기는 `Table` 플러그인(`rowModel: 'flat'`)으로 처리한다.
+5. **Astryx Table 가상화 & 런타임 안전 규칙 (치명적 함정 방지):**
+   - `useTableRowsVirtualization`을 사용하는 대용량 `Table`은 `idKey="id"`, `virtualization={rowsVirtualization}`, `plugins={{ selection, sortable, ... }}` 객체 형식을 사용하며, `columns`에 **커스텀 `renderCell`을 넣지 않는다**.
+   - 일반 Vite(`@vitejs/plugin-react`) 환경에서는 `stylex.create()`를 호출하면 브라우저 런타임 흰 화면 크래시가 발생하므로 **절대 사용하지 말고** `<VStack height="100%" minHeight={0}>` 및 `<StackItem size="fill">` 네이티브 prop을 사용한다.
+   - `<canvas>`/`<svg>`에서 `useTheme().token()` 호출 시 반드시 공식 배경 토큰(`--color-background-surface`, `--color-background-body`, `--color-background-card`)을 사용한다 (`--color-background-wash`는 미존재 토큰으로 Canvas가 검은색으로 깨짐).
+   - `gap`/`padding` 등 `SpacingStep`은 반드시 공식 스케일(`0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10`)만 사용한다 (`2.5` 등 금지).
 6. **예외 주석 규칙:**
    - 브라우저 API 상 불가피한 비-Astryx 요소(`<canvas>`, 파일 input 트리거, 써드파티 차트 래퍼 등)만 바로 윗줄에 `// @astryx-allow: <구체적 사유>`를 명시한다. 일반 레이아웃/버튼/폼에는 절대 예외 주석을 쓰지 않는다.
 

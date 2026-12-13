@@ -20,26 +20,21 @@
 
 ```text
 picasso/
-├── SKILL.md                                  # 에이전트 핵심 실행 파이프라인 및 규칙
-├── README.md                                 # 설치 및 사용 가이드
+├── SKILL.md                                  # 에이전트 핵심 3-레이어 아키텍처 및 실행 파이프라인
+├── README.md                                 # 설치, 쇼케이스 실행, 수동 검증 가이드
 ├── references/
 │   ├── astryx-strict-rules.md                # 100% Astryx 강제 규칙 & Raw HTML 대체 매핑표
 │   ├── astryx-catalog.md                     # 174개 Astryx 컴포넌트 & 58개 페이지 템플릿 전체 색인
-│   ├── crud-archetypes.md                    # 4종 CRUD + 대시보드/일반 화면 패턴 선택 가이드
-│   └── astryx-gotchas.md                     # 실전 주의사항 (가상화 Table, Theme, Recharts, StyleX)
+│   ├── crud-archetypes.md                    # 4종 CRUD + 10종 실전 쇼케이스 패턴 선택 가이드
+│   └── astryx-gotchas.md                     # 실전 함정 11종 (가상화 Table, stylex 크래시, Canvas 토큰 등)
 ├── templates/
 │   ├── starter/                              # 신규 프로젝트 부트스트랩 스캐폴드
-│   │   ├── package.json
-│   │   ├── astryx-themes.ts
-│   │   ├── index.css
-│   │   └── App.tsx
-│   └── patterns/                             # 100% Pure Astryx 검증 레퍼런스 패턴
-│       ├── app-shell-frame.tsx               # AppShell + TopNav + SideNav + Light/Dark Theme
-│       ├── master-drawer-crud.tsx            # [패턴 1] N단 TreeList + 가상화 Table + Slide-over Drawer
-│       ├── flat-table-crud.tsx               # [패턴 2] 단일 DB Table + 다중 필터 + Pagination/가상스크롤
-│       ├── workbench-shuttle-crud.tsx        # [패턴 3] SelectableCard 카탈로그 + ProgressBar 게이지 + Shuttle
-│       ├── batch-grid-crud.tsx               # [패턴 4] 대량 편집 + CSV/클립보드 붙여넣기 Dialog
-│       └── analytics-dashboard.tsx           # [패턴 5] Recharts + Astryx 데이터 토큰 대시보드
+│   └── patterns/                             # 100% Pure Astryx 검증 레퍼런스 패턴 6종
+├── showcase/                                 # 바로 실행 가능한 10개 탭 풀 벤치마크 쇼케이스 앱
+│   ├── package.json / vite.config.ts / astryx-themes.ts
+│   └── src/
+│       ├── App.tsx                           # AppShell + 10종 SideNav + Ctrl+K CommandPalette + Light/Dark
+│       └── pages/                            # 1~3(엔터프라이즈 상급) + 4~6(끝판왕) + 7~10(상위 1% 전용 엔진)
 └── scripts/
     └── validate_astryx.mjs                   # Astryx 순수도 자동 정적 검증기 (Node.js)
 ```
@@ -81,6 +76,22 @@ OpenCode 채팅에서 다음과 같이 요청하면 `picasso` 스킬이 활성�
 - *"picasso로 공통코드 단일 DB 테이블 조회/필터/페이징 화면 만들어줘."*
 - *"picasso로 실시간 공정 수율 모니터링 대시보드 만들어줘. 상단 KPI 4개, 추이 꺾은선 차트, 설비별 불량 막대 차트, 하단 알람 테이블 포함."*
 - *"기존 `src/pages/SpecPage.tsx`를 picasso 기준으로 100% Astryx 컴포넌트로 리팩토링하고 검증해줘."*
+
+---
+
+## 10종 인터랙티브 쇼케이스 실행 (로컬 데모)
+
+이 저장소에 포함된 `showcase/` 앱으로 **엔터프라이즈 상급(1~3) · 끝판왕 Tier-0(4~6) · 상위 1% 전용 엔진(7~10)** 총 10개 페이지를 바로 실행해 볼 수 있습니다.
+
+```bash
+cd showcase
+npm install
+npm run dev
+```
+
+- **1~3번 (엔터프라이즈 상급):** Fab SPC 이상 관제, AI 에이전트 Eval 스튜디오, ECO 변경관리 승인 포털
+- **4~6번 (끝판왕 Tier-0):** 3-Pane RCA 타임머신 & What-if 워룸, 노코드 파이프라인 DAG IDE, Swarm 멀티 에이전트 관제 타워
+- **7~10번 (상위 1% 전용 엔진):** 2D 무한 노드·와이어 캔버스 & 300mm 웨이퍼 맵, 수식 파서 엑셀(8,000셀), 실시간 CRDT 동시 편집기, APS 드래그 간트 스케줄러
 
 ---
 
