@@ -4,7 +4,6 @@
  * - Dirty 변경 카운트, 유효성 오류 Banner, 일괄 저장/되돌리기 지원
  */
 import { useState, useMemo } from 'react';
-import * as stylex from '@stylexjs/stylex';
 import {
   Layout,
   LayoutContent,
@@ -33,17 +32,6 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { StackItem } from '@astryxdesign/core/Stack';
 import { useToast } from '@astryxdesign/core/Toast';
 import { Upload, Wand2, Save, RotateCcw, FileSpreadsheet } from 'lucide-react';
-
-const styles = stylex.create({
-  fillColumn: {
-    height: '100%',
-    minHeight: 0,
-  },
-  growTable: {
-    flex: 1,
-    minHeight: 0,
-  },
-});
 
 export interface BatchSpecRow extends Record<string, unknown> {
   id: string;
@@ -187,7 +175,7 @@ export function BatchGridCrudPattern({
         height="fill"
         content={
           <LayoutContent isScrollable={false} padding={4}>
-            <VStack gap={3} xstyle={styles.fillColumn}>
+            <VStack gap={3} height="100%" minHeight={0}>
               <HStack hAlign="between" vAlign="center">
                 <HStack gap={2} vAlign="center">
                   <FileSpreadsheet size={18} />
@@ -237,7 +225,7 @@ export function BatchGridCrudPattern({
                 />
               )}
 
-              <StackItem size="fill" xstyle={styles.growTable}>
+              <StackItem size="fill">
                 <Card padding={0} height="100%">
                   <Table
                     data={draftRows}

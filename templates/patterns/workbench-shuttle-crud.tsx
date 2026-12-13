@@ -5,7 +5,6 @@
  * - 우측 하단: Dual-List Shuttle (CheckboxList + ScrollableArea + 할당/해제 액션)
  */
 import { useState, useMemo } from 'react';
-import * as stylex from '@stylexjs/stylex';
 import {
   Layout,
   LayoutPanel,
@@ -35,17 +34,6 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { useToast } from '@astryxdesign/core/Toast';
 import { Sliders, Save, ArrowRight, ArrowLeft } from 'lucide-react';
-
-const styles = stylex.create({
-  fillColumn: {
-    height: '100%',
-    minHeight: 0,
-  },
-  growPane: {
-    flex: 1,
-    minHeight: 0,
-  },
-});
 
 export interface SpecRuleItem {
   id: string;
@@ -202,7 +190,7 @@ export function WorkbenchShuttleCrudPattern({
             padding={3}
             label="규격 카탈로그"
           >
-            <VStack gap={3} xstyle={styles.fillColumn}>
+            <VStack gap={3} height="100%" minHeight={0}>
             <HStack gap={2} vAlign="center" hAlign="between">
               <HStack gap={1.5} vAlign="center">
                 <Sliders size={16} />
@@ -222,7 +210,7 @@ export function WorkbenchShuttleCrudPattern({
               width="100%"
             />
 
-            <StackItem size="fill" xstyle={styles.growPane}>
+            <StackItem size="fill">
               <ScrollableArea label="규격 카탈로그 목록" height="100%">
                 <VStack gap={2}>
                   {filteredRules.map((rule) => {
@@ -273,7 +261,7 @@ export function WorkbenchShuttleCrudPattern({
               description="좌측 카탈로그에서 편집할 규격을 선택하면 상세 정보와 매핑 셔틀이 표시됩니다."
             />
           ) : (
-            <VStack gap={4} xstyle={styles.fillColumn}>
+            <VStack gap={4} height="100%" minHeight={0}>
               {/* 상단: 마스터 규격 폼 & 네이티브 Astryx ProgressBar(marks) 게이지 */}
               <Card padding={4}>
                 <VStack gap={3}>
@@ -350,11 +338,11 @@ export function WorkbenchShuttleCrudPattern({
               </Card>
 
               {/* 하단: Dual-List Shuttle (100% Astryx Card + ScrollableArea + CheckboxList) */}
-              <StackItem size="fill" xstyle={styles.growPane}>
-                <HStack gap={3} vAlign="stretch" xstyle={styles.fillColumn}>
-                  <StackItem size="fill" xstyle={styles.growPane}>
+              <StackItem size="fill">
+                <HStack gap={3} vAlign="stretch" height="100%" minHeight={0}>
+                  <StackItem size="fill">
                     <Card padding={3} height="100%">
-                      <VStack gap={2} xstyle={styles.fillColumn}>
+                      <VStack gap={2} height="100%" minHeight={0}>
                         <HStack hAlign="between" vAlign="center">
                           <Heading level={4}>미할당 대상 풀</Heading>
                           <Badge variant="neutral" label={`${unassignedItems.length}건`} />
@@ -370,7 +358,7 @@ export function WorkbenchShuttleCrudPattern({
                           width="100%"
                         />
                         <Divider />
-                        <StackItem size="fill" xstyle={styles.growPane}>
+                        <StackItem size="fill">
                           <ScrollableArea label="미할당 아이템 목록" height="100%">
                             <CheckboxList
                               label="미할당 아이템 선택"
@@ -413,9 +401,9 @@ export function WorkbenchShuttleCrudPattern({
                     />
                   </VStack>
 
-                  <StackItem size="fill" xstyle={styles.growPane}>
+                  <StackItem size="fill">
                     <Card padding={3} height="100%">
-                      <VStack gap={2} xstyle={styles.fillColumn}>
+                      <VStack gap={2} height="100%" minHeight={0}>
                         <HStack hAlign="between" vAlign="center">
                           <Heading level={4}>규격 적용 대상</Heading>
                           <Badge variant="teal" label={`${assignedItems.length}건`} />
@@ -431,7 +419,7 @@ export function WorkbenchShuttleCrudPattern({
                           width="100%"
                         />
                         <Divider />
-                        <StackItem size="fill" xstyle={styles.growPane}>
+                        <StackItem size="fill">
                           <ScrollableArea label="적용 대상 아이템 목록" height="100%">
                             <CheckboxList
                               label="적용 대상 아이템 선택"

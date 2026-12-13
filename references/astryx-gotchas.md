@@ -67,3 +67,13 @@
 - Recharts의 `XAxis`/`YAxis` `tick`, `CartesianGrid` `stroke`, `Line`/`Bar` `stroke`/`fill`에 `#333` 같은 hex를 직접 넣으면 다크모드에서 글자나 선이 안 보인다.
 - 반드시 `var(--color-text-secondary)`, `var(--color-border)`, `var(--color-data-categorical-blue)` 등 Astryx CSS 변수를 전달한다.
 - `<canvas>` 렌더링(예: Wafer Map)처럼 CSS 변수를 해석할 수 없는 경우에만 `useTheme()`(`@astryxdesign/core/theme`) 훅에서 현재 모드의 토큰을 읽어 사용한다.
+
+---
+
+## 9. [치명적] Plain Vite 환경에서 `stylex.create()` 런타임 흰 화면 크래시
+- **문제:** `@astryxdesign/core`는 이미 컴파일된 CSS(`astryx.css`)를 배포하므로 일반 `@vitejs/plugin-react` 프로젝트에서는 별도 StyleX 번들러 플러그인이 없다. 이 상태에서 앱 코드가 `stylex.create(...)`를 호출하면 **`tsc -b && vite build`는 에러 없이 성공하지만, 브라우저 실행 즉시 `Uncaught Error: Unexpected 'stylex.create' call at runtime`이 발생하며 흰 화면(White Screen)으로 멈춘다!**
+- **해결:**
+  1. **Astryx 네이티브 레이아웃 prop을 우선 사용 (`stylex.create` 불필요):**
+     - 전체 높이 컬럼: `<VStack gap={3} height="100%" minHeight={0}>`
+     - 남는 영역 확장 및 스크롤: `<StackItem size="fill">` 또는 `<StackItem size="fill" isScrollable>` (`StackItem`이 내부적으로 `flex: 1`과 `min-height: 0` 리셋을 자동 적용함)
+  2. 정말 `stylex.create()`가 필요한 프로젝트라면 반드시 `@stylexjs/unplugin`(`stylex.vite()`)을 `vite.config.ts`에 먼저 설정해야 한다. `validate_astryx.mjs`가 `STYLEX_WITHOUT_COMPILER_PLUGIN`으로 이를 자동 검사한다.

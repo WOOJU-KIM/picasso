@@ -476,6 +476,45 @@ function validateTsxFile(filePath, issues) {
         'useTableRowsVirtualization 사용 파일에 renderCell이 감지되었습니다. 가상화가 해제되므로 순수 데이터 컬럼을 유지하거나 예외 사유(@astryx-allow)를 명시하세요.',
     });
   }
+
+  // 5. stylex.create() without Vite StyleX compiler plugin -> runtime white-screen crash!
+  const stylexCreateIdx = cleanLines.findIndex(
+    (clean, idx) =>
+      /\bstylex\.create\s*\(/.test(clean) && !hasAllowDirective(rawLines, idx)
+  );
+  if (stylexCreateIdx !== -1) {
+    let dir = path.dirname(filePath);
+    let viteConfigContent = null;
+    for (let depth = 0; depth < 5; depth++) {
+      for (const cfgName of [
+        'vite.config.ts',
+        'vite.config.mts',
+        'vite.config.js',
+        'vite.config.mjs',
+      ]) {
+        const candidate = path.join(dir, cfgName);
+        if (fs.existsSync(candidate)) {
+          viteConfigContent = fs.readFileSync(candidate, 'utf8');
+          break;
+        }
+      }
+      if (viteConfigContent !== null) break;
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+
+    if (viteConfigContent !== null && !/stylex/i.test(viteConfigContent)) {
+      issues.push({
+        severity: 'ERROR',
+        code: 'STYLEX_WITHOUT_COMPILER_PLUGIN',
+        file: filePath,
+        line: stylexCreateIdx + 1,
+        message:
+          'vite.config에 @stylexjs/unplugin 설정 없이 stylex.create()를 호출하면 브라우저 런타임 흰 화면 크래시가 발생합니다. VStack/HStack의 height="100%" minHeight={0}, StackItem size="fill" 등 Astryx 네이티브 prop을 사용하세요.',
+      });
+    }
+  }
 }
 
 function validateCssFile(filePath, issues) {

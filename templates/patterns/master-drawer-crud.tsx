@@ -5,7 +5,6 @@
  * - 상세/등록: Drawer + DrawerHeader + FormLayout + Grid/GridSpan + Card 그룹
  */
 import { useState, useMemo, useCallback } from 'react';
-import * as stylex from '@stylexjs/stylex';
 import {
   Layout,
   LayoutPanel,
@@ -50,17 +49,6 @@ import { ScrollableArea } from '@astryxdesign/core/ScrollableArea';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { useToast } from '@astryxdesign/core/Toast';
 import { FolderTree, Plus, Trash2, Layers } from 'lucide-react';
-
-const styles = stylex.create({
-  fillColumn: {
-    height: '100%',
-    minHeight: 0,
-  },
-  growScroll: {
-    flex: 1,
-    minHeight: 0,
-  },
-});
 
 export interface HierarchyNode {
   id: string;
@@ -374,7 +362,7 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
               padding={3}
               label={treeTitle}
             >
-              <VStack gap={3} xstyle={styles.fillColumn}>
+              <VStack gap={3} height="100%" minHeight={0}>
               <HStack gap={2} vAlign="center" hAlign="between">
                 <HStack gap={1.5} vAlign="center">
                   <FolderTree size={16} />
@@ -394,7 +382,7 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
                 width="100%"
               />
 
-              <StackItem size="fill" xstyle={styles.growScroll}>
+              <StackItem size="fill">
                 <ScrollableArea label="기준정보 계층 트리" height="100%">
                   <TreeList
                     items={treeListItems}
@@ -416,7 +404,7 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
         }
         content={
           <LayoutContent isScrollable={false} padding={4}>
-            <VStack gap={3} xstyle={styles.fillColumn}>
+            <VStack gap={3} height="100%" minHeight={0}>
               <HStack gap={3} vAlign="center" hAlign="between">
                 <VStack gap={1}>
                   {nodePath.length > 0 && (
@@ -489,7 +477,7 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
                 </HStack>
               </Card>
 
-              <StackItem size="fill" xstyle={styles.growScroll}>
+              <StackItem size="fill">
                 {visibleItems.length === 0 ? (
                   <Card padding={6}>
                     <EmptyState

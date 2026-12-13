@@ -5,7 +5,6 @@
  * - Pagination ↔ useTableRowsVirtualization 즉시 전환
  */
 import { useState, useMemo } from 'react';
-import * as stylex from '@stylexjs/stylex';
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout';
 import {
   Table,
@@ -35,17 +34,6 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { useToast } from '@astryxdesign/core/Toast';
 import { Database, Plus, RotateCcw, Trash2 } from 'lucide-react';
-
-const styles = stylex.create({
-  fillColumn: {
-    height: '100%',
-    minHeight: 0,
-  },
-  growTable: {
-    flex: 1,
-    minHeight: 0,
-  },
-});
 
 export interface FlatRecordItem extends Record<string, unknown> {
   id: string;
@@ -186,7 +174,7 @@ export function FlatTableCrudPattern<TItem extends FlatRecordItem>({
       height="fill"
       content={
         <LayoutContent isScrollable={false} padding={4}>
-          <VStack gap={3} xstyle={styles.fillColumn}>
+          <VStack gap={3} height="100%" minHeight={0}>
             <HStack gap={3} vAlign="center" hAlign="between">
               <HStack gap={2} vAlign="center">
                 <Database size={18} />
@@ -281,7 +269,7 @@ export function FlatTableCrudPattern<TItem extends FlatRecordItem>({
               </HStack>
             </Card>
 
-            <StackItem size="fill" xstyle={styles.growTable}>
+            <StackItem size="fill">
               {displayedItems.length === 0 ? (
                 <Card padding={6}>
                   <EmptyState
