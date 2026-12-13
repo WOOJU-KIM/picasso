@@ -242,8 +242,8 @@ export function BatchGridCrudPattern({
                   <Table
                     data={draftRows}
                     columns={columns}
-                    getRowKey={(row) => row.id}
-                    plugins={[selectionPlugin]}
+                    idKey="id"
+                    plugins={{ selection: selectionPlugin }}
                   />
                 </Card>
               </StackItem>

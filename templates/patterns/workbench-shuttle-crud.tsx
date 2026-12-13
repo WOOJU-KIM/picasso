@@ -194,14 +194,15 @@ export function WorkbenchShuttleCrudPattern({
     <Layout
       height="fill"
       defaultHasDividers
-      panel={
-        <LayoutPanel
-          position="start"
-          width={catalogResizable.size}
-          isCollapsed={catalogResizable.isCollapsed}
-          resizeHandle={<ResizeHandle resizable={catalogResizable} />}
-        >
-          <VStack gap={3} padding={3} xstyle={styles.fillColumn}>
+      start={
+        <>
+          <LayoutPanel
+            resizable={catalogResizable}
+            isScrollable={false}
+            padding={3}
+            label="규격 카탈로그"
+          >
+            <VStack gap={3} xstyle={styles.fillColumn}>
             <HStack gap={2} vAlign="center" hAlign="between">
               <HStack gap={1.5} vAlign="center">
                 <Sliders size={16} />
@@ -255,7 +256,14 @@ export function WorkbenchShuttleCrudPattern({
               </ScrollableArea>
             </StackItem>
           </VStack>
-        </LayoutPanel>
+          </LayoutPanel>
+          <ResizeHandle
+            resizable={catalogResizable}
+            direction="horizontal"
+            hasDivider
+            label="카탈로그 패널 크기 조절"
+          />
+        </>
       }
       content={
         <LayoutContent isScrollable={false} padding={4}>

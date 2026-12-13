@@ -304,7 +304,7 @@ export function AnalyticsDashboardPattern({
                 <Table
                   data={alertRows}
                   columns={alertColumns}
-                  getRowKey={(row) => row.id}
+                  idKey="id"
                 />
               </Card>
             </VStack>

@@ -301,11 +301,14 @@ export function FlatTableCrudPattern<TItem extends FlatRecordItem>({
                   <Table
                     data={displayedItems}
                     columns={columns}
-                    getRowKey={(item) => item.id}
-                    rowsVirtualization={
+                    idKey="id"
+                    virtualization={
                       viewMode === 'virtual' ? rowsVirtualization : undefined
                     }
-                    plugins={[selectionPlugin, sortablePlugin]}
+                    plugins={{
+                      selection: selectionPlugin,
+                      sortable: sortablePlugin,
+                    }}
                   />
                 </Card>
               )}

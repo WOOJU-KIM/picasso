@@ -21,6 +21,7 @@ import {
   useTableSelection,
   useTableSortable,
   type TableColumn,
+  type TablePlugin,
   type TableSortState,
 } from '@astryxdesign/core/Table';
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
@@ -267,15 +268,10 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
   }, [selectedNodeId]);
 
   // 가상화 유지를 위해 컬럼에 renderCell을 두지 않고 행 클릭 플러그인으로 Drawer를 연다.
-  const rowClickPlugin = useMemo(
+  const rowClickPlugin = useMemo<TablePlugin<TItem>>(
     () => ({
       rowModel: 'flat' as const,
-      transformBodyRow: (
-        props: Record<string, unknown> & {
-          htmlProps?: React.HTMLAttributes<HTMLTableRowElement>;
-        },
-        item: TItem
-      ) => ({
+      transformBodyRow: (props, item) => ({
         ...props,
         htmlProps: {
           ...props.htmlProps,
@@ -370,14 +366,15 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
       <Layout
         height="fill"
         defaultHasDividers
-        panel={
-          <LayoutPanel
-            position="start"
-            width={treeResizable.size}
-            isCollapsed={treeResizable.isCollapsed}
-            resizeHandle={<ResizeHandle resizable={treeResizable} />}
-          >
-            <VStack gap={3} padding={3} xstyle={styles.fillColumn}>
+        start={
+          <>
+            <LayoutPanel
+              resizable={treeResizable}
+              isScrollable={false}
+              padding={3}
+              label={treeTitle}
+            >
+              <VStack gap={3} xstyle={styles.fillColumn}>
               <HStack gap={2} vAlign="center" hAlign="between">
                 <HStack gap={1.5} vAlign="center">
                   <FolderTree size={16} />
@@ -408,7 +405,14 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
                 </ScrollableArea>
               </StackItem>
             </VStack>
-          </LayoutPanel>
+            </LayoutPanel>
+            <ResizeHandle
+              resizable={treeResizable}
+              direction="horizontal"
+              hasDivider
+              label="트리 패널 크기 조절"
+            />
+          </>
         }
         content={
           <LayoutContent isScrollable={false} padding={4}>
@@ -420,9 +424,10 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
                       {nodePath.map((node) => (
                         <BreadcrumbItem
                           key={node.id}
-                          label={node.name}
                           onClick={() => setSelectedNodeId(node.id)}
-                        />
+                        >
+                          {node.name}
+                        </BreadcrumbItem>
                       ))}
                     </Breadcrumbs>
                   )}
@@ -504,9 +509,13 @@ export function MasterDrawerCrudPattern<TItem extends BaseRecordItem>({
                     <Table
                       data={visibleItems}
                       columns={columns}
-                      getRowKey={(item) => item.id}
-                      rowsVirtualization={rowsVirtualization}
-                      plugins={[selectionPlugin, sortablePlugin, rowClickPlugin]}
+                      idKey="id"
+                      virtualization={rowsVirtualization}
+                      plugins={{
+                        selection: selectionPlugin,
+                        sortable: sortablePlugin,
+                        rowClick: rowClickPlugin,
+                      }}
                     />
                   </Card>
                 )}
