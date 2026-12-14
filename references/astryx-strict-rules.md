@@ -8,6 +8,8 @@
 
 아래 HTML 태그를 JSX에 직접 쓰는 것은 **금지(`ERROR`)**한다. 반드시 오른쪽의 Astryx 컴포넌트를 사용한다.
 
+> **리팩토링 주의:** 이 표는 **컴포넌트 선택 참조표**이지, 기존 페이지의 JSX 트리를 그대로 두고 태그만 기계적으로 바꿔 끼우라는 뜻이 아니다. 기존 페이지 리팩토링 시에는 반드시 기존 레이아웃/CSS를 해체하고 `SKILL.md`의 리팩토링 프로토콜 및 `references/design-quality.md`에 따라 Astryx 아키타입으로 재설계한다.
+
 | 금지 HTML 태그 | 대체 Astryx 컴포넌트 | Import 경로 |
 | :--- | :--- | :--- |
 | `<div>` (세로/가로 배치) | `<VStack gap={...}>`, `<HStack gap={...}>`, `<Stack>` | `@astryxdesign/core/VStack`, `HStack`, `Stack` |
@@ -43,12 +45,13 @@
 
 ## 2. 스타일링 & 토큰 절대 규칙
 
-1. **인라인 `style={{ ... }}` 금지 (`ERROR`):**
-   - 레이아웃·여백·정렬은 Astryx 컴포넌트 props(`gap`, `padding`, `hAlign`, `vAlign`, `width`, `height`, `columns`)로 제어한다.
-   - 컴포넌트 prop만으로 표현할 수 없는 미세 레이아웃 조정이 필요하면 **StyleX** (`import * as stylex from '@stylexjs/stylex';` + `stylex.create(...)` → 컴포넌트 `xstyle={styles.foo}`)를 사용한다.
+1. **인라인 `style={{ ... }}` 및 레거시 `className` 금지:**
+   - 레이아웃·여백·정렬은 Astryx 컴포넌트 props(`gap`, `padding`, `hAlign`, `vAlign`, `width`, `height`, `minHeight`, `columns`, `StackItem size="fill"`)로 제어한다.
+   - 리팩토링 시 기존 페이지의 `className="..."`(Tailwind, 커스텀 CSS 클래스 등)이나 페이지 전용 `.css` 파일을 그대로 남겨두지 않는다(Astryx `reset.css`/`astryx.css`와 충돌해 레이아웃이 망가진다).
+   - 일반 Vite(`@vitejs/plugin-react`) 환경에서는 `@stylexjs/unplugin`이 없으므로 `stylex.create(...)`를 호출하지 않는다(런타임 흰 화면 크래시). `stylex.create`는 `vite.config`에 StyleX 컴파일러 플러그인이 명시적으로 설정된 프로젝트에서만 사용한다.
 2. **하드코딩 색상 금지 (`ERROR`):**
    - `#2563eb`, `#ffffff`, `rgb(...)`, `rgba(...)`, `hsl(...)`를 JSX나 CSS에 직접 적지 않는다.
-   - 반드시 Astryx 시맨틱 CSS 토큰(`var(--color-surface)`, `var(--color-surface-elevated)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-border-subtle)`, `var(--color-data-categorical-*)`)을 사용한다.
+   - 반드시 검증된 Astryx 공식 시맨틱 CSS 토큰(`var(--color-background-surface)`, `var(--color-background-body)`, `var(--color-background-card)`, `var(--color-text-primary)`, `var(--color-text-secondary)`, `var(--color-border)`, `var(--color-data-categorical-*)`)을 사용한다. (`--color-surface`, `--color-surface-elevated`, `--color-background-wash`는 미존재 토큰이므로 사용 금지)
 3. **테마 무관 코드(Theme-Agnostic):**
    - Light/Dark 전환은 `<Theme theme={themes[defaultThemeSlug]} mode={themeMode}>`가 자동 처리한다. `[data-theme="dark"]` 분기 CSS를 수동으로 늘리지 않는다.
 4. **불필요한 Card 남용 금지:**

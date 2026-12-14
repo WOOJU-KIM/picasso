@@ -8,6 +8,7 @@
  *  - NO_HARDCODED_COLOR: Disallows standalone #hex / rgb() / hsl() outside var(--color-*, fallback)
  *  - INVALID_ASTRYX_IMPORT: Verifies @astryxdesign/core/* subpath exports
  *  - VIRTUALIZED_TABLE_RENDER_CELL: Flags useTableRowsVirtualization + renderCell conflict
+ *  - LEGACY_CLASSNAME_USAGE / NON_ASTRYX_CSS_IMPORT / NESTED_CARD: Refactoring & design quality warnings
  *  - MISSING_THEME_WRAPPER / MISSING_ASTRYX_CSS: Verifies app root setup (unless --component-only)
  *
  * Usage:
@@ -545,6 +546,67 @@ function validateTsxFile(filePath, issues) {
         line: idx + 1,
         message: 'Astryx SpacingStep은 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10만 허용합니다 (2.5 사용 불가).',
       });
+    }
+  });
+
+  // 7. Refactoring & design quality warnings (legacy className, non-Astryx CSS imports, nested Cards)
+  let cardDepth = 0;
+  rawLines.forEach((rawLine, idx) => {
+    const cleanLine = cleanLines[idx];
+    const allowed = hasAllowDirective(rawLines, idx);
+
+    // 7a. Legacy className="..." (Tailwind / old CSS classes left over during refactoring)
+    if (/\bclassName\s*=/.test(cleanLine) && !allowed) {
+      issues.push({
+        severity: 'WARNING',
+        code: 'LEGACY_CLASSNAME_USAGE',
+        file: filePath,
+        line: idx + 1,
+        message:
+          'JSX에 className이 감지되었습니다. 리팩토링 시 레거시 CSS/Tailwind 클래스를 제거하고 Astryx 컴포넌트 props로 레이아웃을 구성하세요.',
+      });
+    }
+
+    // 7b. Non-Astryx CSS imports (e.g. legacy App.css, styles.css, module.css)
+    const cssImportMatch = rawLine.match(/^\s*import\s+(?:.+?\s+from\s+)?['"]([^'"]+\.css)['"]/);
+    if (cssImportMatch && !allowed) {
+      const cssPath = cssImportMatch[1];
+      const isAllowedCss =
+        cssPath.startsWith('@astryxdesign/') ||
+        /(?:^|\/)(?:index|theme|fonts)\.css$/i.test(cssPath);
+      if (!isAllowedCss) {
+        issues.push({
+          severity: 'WARNING',
+          code: 'NON_ASTRYX_CSS_IMPORT',
+          file: filePath,
+          line: idx + 1,
+          message: `레거시/커스텀 CSS import('${cssPath}')가 감지되었습니다. Astryx 스타일과 충돌할 수 있으므로 제거하고 Astryx 컴포넌트 props와 토큰을 사용하세요.`,
+        });
+      }
+    }
+
+    // 7c. Nested Card detection ("Card Soup" anti-pattern)
+    const cardTokenRegex = /<(\/?)(?:Card|ClickableCard|SelectableCard)(?=[\s/>]|$)/g;
+    let cardMatch;
+    while ((cardMatch = cardTokenRegex.exec(cleanLine)) !== null) {
+      const isClosing = cardMatch[1] === '/';
+      const tail = cleanLine.slice(cardMatch.index);
+      const isSelfClosing = /^<[^>]*\/>/.test(tail);
+      if (isClosing) {
+        cardDepth = Math.max(0, cardDepth - 1);
+      } else if (!isSelfClosing) {
+        if (cardDepth >= 1 && !allowed) {
+          issues.push({
+            severity: 'WARNING',
+            code: 'NESTED_CARD',
+            file: filePath,
+            line: idx + 1,
+            message:
+              'Card 내부에 Card가 중첩되었습니다(Card Soup). 내부 영역은 VStack/HStack, Divider, MetadataList, Section 등으로 Surface 위계를 정리하세요.',
+          });
+        }
+        cardDepth += 1;
+      }
     }
   });
 }
